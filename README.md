@@ -4,6 +4,10 @@
 
 **목표:** ddongmy-os와 IWTC의 런타임 의존성 제거. PostgreSQL 인스턴스 재사용, 논리 DB `web_analytics`, Cloudflare RUM 방문(봇 제외) 일별 기록 보존. 외부 제공자가 늘어날 때 별도 지표 테이블·수집 모듈로 확장한다. 현재는 Cloudflare만 지원한다.
 
+## 운영 배포
+
+GitHub Actions가 테스트를 통과한 이미지의 커밋 SHA를 `k8s/kustomization.yaml`에 기록한다. 운영자는 `kubectl apply -f ops/argocd-application.yaml`로 Application을 등록한다. 이후 Argo CD가 `main`의 `k8s/`를 추적한다. 운영 DB는 PostgreSQL 18.6의 `web_analytics`이며 두 CronJob의 시간대는 `Asia/Seoul`이다.
+
 ## 구조
 
 ```mermaid
@@ -51,13 +55,13 @@ npm test
 npm run build
 ```
 
-Node 22, PostgreSQL 17 이상 권장(현재 홈서버 PostgreSQL 18과 호환성 실측 필요). `package-lock.json`은 기존 ddongmy-os의 확인된 lockfile 중 필요한 패키지와 무결성 값을 추출한 초기 lockfile이다. Node 22.23.4에서 캐시된 잠금 파일 패키지로 npm ci와 TypeScript 빌드를 확인했다. CI에서는 PostgreSQL 18.6까지 검사한다. `TEST_DATABASE_URL`을 **별도 폐기 가능한** `web_analytics_test` DB로 설정하면 실제 스키마·권한·UPSERT 테스트도 실행한다. 운영 DB에서 이 테스트를 실행하지 않는다. Docker 빌드와 실제 DB 연결은 GitHub CI 또는 사용자 환경에서 검증한다.
+Node 22.23.4와 PostgreSQL 18.6으로 검증했다. `TEST_DATABASE_URL`에 폐기 가능한 테스트 DB를 지정하면 스키마·권한·UPSERT 통합 테스트도 실행한다.
 
-## 안전한 설치 순서 (현재 환경에 아직 적용하지 않음)
+## 새 환경 설치 및 기존 데이터 이관 절차
 
 ### 1. GitHub 및 사전 점검
 
-빈 `dongmin3891/web-analytics` 저장소에 코드를 push한다. CI가 테스트하고 GHCR에 커밋 SHA 태그로 이미지를 발행한다. GHCR private이면 해당 네임스페이스에 읽기 권한 있는 imagePullSecret을 준비한다. 실제 Argo CD project/repo 접근 권한과 DB 서비스 이름을 확인한다. CI가 이미지 발행 후 kustomization의 newTag를 같은 커밋 SHA로 기록한다. 최초 sync 전 해당 커밋과 GHCR 접근을 확인한다. Actions가 main에 쓸 권한이 필요하다. `ops/argocd-application.example.yaml`은 예시이며 실제 클러스터의 Argo CD 네임스페이스 및 project 설정과 비교한다. 초기에는 manual sync이고 두 CronJob은 `suspend: true`다.
+처음 이관하는 환경에서는 두 CronJob을 `suspend: true`로 두고 Application의 자동 동기화를 해제한 상태에서 DB와 이력을 검증한다. 아래 절차를 마치면 운영 설정으로 복귀한다. 현재 저장소의 운영 매니페스트는 정기 수집과 자동 동기화를 활성화한다.
 
 ```bash
 sudo k3s kubectl -n database get svc,sts,pods
