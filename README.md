@@ -96,7 +96,7 @@ npm run import:legacy
 
 ### 4. 새 서비스 shadow 검증
 
-네임스페이스와 필요한 Secrets를 안전한 방식으로 만든다. `web-analytics-reader` 및 `web-analytics-writer` Secret의 `DATABASE_URL`은 각각 별도 역할을 사용한다. `web-analytics-cloudflare` Secret의 `CLOUDFLARE_ANALYTICS_API_TOKEN`은 Account Analytics Read 최소권한 토큰이다. 필요하면 private GHCR imagePullSecrets를 실제 환경에 맞게 추가한다. 배포 파일의 SHA 치환과 Secret 생성 확인 후 Argo CD manual sync 또는 `kubectl apply -k k8s` 중 하나의 관리 방식을 사용한다(혼용하지 않음).
+네임스페이스와 필요한 Secrets를 안전한 방식으로 만든다. `web-analytics-reader` 및 `web-analytics-writer` Secret의 `DATABASE_URL`은 각각 별도 역할을 사용한다. `web-analytics-cloudflare` Secret의 `CLOUDFLARE_ANALYTICS_API_TOKEN`은 Account Analytics Read 최소권한 토큰이다. API와 두 CronJob은 이 네임스페이스의 `ghcr-pull` Secret을 참조한다. 이 Secret에는 `ghcr.io/dongmin3891/web-analytics`를 내려받을 수 있는 GHCR 자격 증명이 필요하다. 배포 파일의 SHA 치환과 Secret 생성 확인 후 Argo CD manual sync 또는 `kubectl apply -k k8s` 중 하나의 관리 방식을 사용한다(혼용하지 않음).
 
 ```bash
 sudo k3s kubectl -n web-analytics rollout status deploy/web-analytics

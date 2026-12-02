@@ -14,6 +14,8 @@ spec:
       labels:
         app: web-analytics-api
     spec:
+      imagePullSecrets:
+        - name: ghcr-pull
       automountServiceAccountToken: false
       terminationGracePeriodSeconds: 30
       securityContext:

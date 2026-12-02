@@ -22,6 +22,8 @@ spec:
             app: web-analytics-worker
         spec:
           restartPolicy: Never
+          imagePullSecrets:
+            - name: ghcr-pull
           automountServiceAccountToken: false
           securityContext:
             runAsNonRoot: true
