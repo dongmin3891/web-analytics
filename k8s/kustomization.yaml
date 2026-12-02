@@ -9,4 +9,4 @@ resources:
   - monitor.yaml
 images:
   - name: ghcr.io/dongmin3891/web-analytics
-    newTag: d535b4e8501d2b5eb4d589ca4e304fc597cfd1da
+    newTag: 94e456e0d4cdda64b8439b6b1eebbf75a4c3e24b
