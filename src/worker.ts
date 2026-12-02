@@ -75,6 +75,14 @@ async function main() {
               finalizedAt:
                 day < todayKst(observedAt) ? observedAt.toISOString() : null,
             });
+            if (!savedRow && day === todayKst(observedAt)) {
+              console.info('[collector] kept existing snapshot', {
+                site: site.siteKey,
+                date: day,
+                receivedVisits: visits,
+                observedAt: observedAt.toISOString(),
+              });
+            }
             if (savedRow) saved++;
             console.info('[collector] date complete', {
               mode,

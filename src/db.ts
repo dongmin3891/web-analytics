@@ -88,8 +88,16 @@ export async function getDaily(
 }
 export const UPSERT_SQL = `INSERT INTO public.cloudflare_rum_daily_visits (account_id,site_tag,hostname,visit_date,visits,observed_at,finalized_at) VALUES ($1,$2,$3,$4::date,$5,$6::timestamptz,$7::timestamptz)
 ON CONFLICT (account_id,site_tag,hostname,visit_date) DO UPDATE SET visits=EXCLUDED.visits, observed_at=EXCLUDED.observed_at, finalized_at=EXCLUDED.finalized_at
-WHERE cloudflare_rum_daily_visits.observed_at < EXCLUDED.observed_at`;
-export async function saveDaily(db: Queryable, site: Site, row: Daily) {
+WHERE cloudflare_rum_daily_visits.observed_at < EXCLUDED.observed_at
+  AND ($8::boolean OR EXCLUDED.finalized_at IS NOT NULL OR
+       (cloudflare_rum_daily_visits.finalized_at IS NULL AND EXCLUDED.visits >= cloudflare_rum_daily_visits.visits))`;
+// Legacy imports copy source snapshots verbatim for migration verification.
+export async function saveDaily(
+  db: Queryable,
+  site: Site,
+  row: Daily,
+  source: 'collector' | 'legacy' = 'collector',
+) {
   return (
     (
       await db.query(UPSERT_SQL, [
@@ -98,6 +106,7 @@ export async function saveDaily(db: Queryable, site: Site, row: Daily) {
         row.visits,
         row.observedAt,
         row.finalizedAt,
+        source === 'legacy',
       ])
     ).rowCount === 1
   );

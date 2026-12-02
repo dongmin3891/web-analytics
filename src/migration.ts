@@ -64,7 +64,7 @@ export async function importHistory(
       )
         throw new MigrationError('Target identity or coverage mismatch');
       let imported = 0;
-      for (const row of rows) if (await saveDaily(c, site, row)) imported++;
+      for (const row of rows) if (await saveDaily(c, site, row, 'legacy')) imported++;
       const copied = await getDaily(c, site, site.coverageStart, today);
       const byDate = new Map(copied.map((row) => [row.visitDate, row]));
       if (mode === 'initial' && copied.length !== rows.length)

@@ -83,6 +83,37 @@ test(
         }),
         true,
       );
+      const live: Daily = {
+        visitDate: '2026-06-03',
+        visits: 7,
+        observedAt: '2026-06-03T13:50:00.000Z',
+        finalizedAt: null,
+      };
+      assert.equal(await saveDaily(c, site, live), true);
+      for (const visits of [0, 6]) {
+        assert.equal(await saveDaily(c, site, {
+          ...live, visits, observedAt: '2026-06-03T14:00:00.000Z',
+        }), false);
+      }
+      const [retained] = await getDaily(c, site, live.visitDate, live.visitDate);
+      assert.equal(retained?.visits, 7);
+      assert.equal(Date.parse(retained!.observedAt), Date.parse(live.observedAt));
+      for (const [visits, time] of [[7, '14:10'], [10, '14:20']] as const) {
+        assert.equal(await saveDaily(c, site, {
+          ...live, visits, observedAt: `2026-06-03T${time}:00.000Z`,
+        }), true);
+      }
+
+      // Midnight in Seoul starts a separate row. The finalizer can revise yesterday down to zero.
+      assert.equal(await saveDaily(c, site, {
+        ...live, visitDate: '2026-06-04', visits: 0, observedAt: '2026-06-03T15:00:01.000Z',
+      }), true);
+      const correction = '2026-06-03T15:40:00.000Z';
+      assert.equal(await saveDaily(c, site, {
+        ...live, visits: 0, observedAt: correction, finalizedAt: correction,
+      }), true);
+      assert.deepEqual((await getDaily(c, site, '2026-06-03', '2026-06-04')).map(r => r.visits), [0, 0]);
+
       await c.query('SAVEPOINT denied');
       await assert.rejects(
         c.query(
