@@ -15,7 +15,7 @@ export type PublicStats =
   | {
       status: 'available';
       todayVisits: number;
-      lastThirtyDaysVisits: number;
+      lastThirtyDaysVisits: number | null;
       totalVisits: number | null;
       totalSince: string | null;
       checkedAt: string;

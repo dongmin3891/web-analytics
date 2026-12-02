@@ -16,8 +16,8 @@ export function buildStats(
     return unavailable;
   const first30 = shiftDay(today, -29);
   // Never silently interpret pre-coverage or absent dates as zero.
-  if (site.coverageStart > first30) return unavailable;
-  const recent = dateRange(first30, today);
+  const hasThirtyDays = site.coverageStart <= first30;
+  const recent = dateRange(hasThirtyDays ? first30 : site.coverageStart, today);
   if (recent.some((d) => !indexed.has(d))) return unavailable;
   const sum = (dates: string[]) =>
     safeCount(dates.reduce((n, d) => n + safeCount(indexed.get(d)!.visits), 0));
@@ -26,7 +26,7 @@ export function buildStats(
   return {
     status: 'available',
     todayVisits: safeCount(current.visits),
-    lastThirtyDaysVisits: sum(recent),
+    lastThirtyDaysVisits: hasThirtyDays ? sum(recent) : null,
     totalVisits: complete ? sum(totalDates) : null,
     totalSince: complete ? site.coverageStart : null,
     checkedAt: new Date(current.observedAt).toISOString(),

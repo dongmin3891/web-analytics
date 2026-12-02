@@ -175,6 +175,22 @@ test('completed range stats, strict public shape', () => {
     checkedAt: now.toISOString(),
   });
 });
+test('new site exposes observed totals before its first complete 30-day window', () => {
+  const recent = rows.slice(-16);
+  const newSite = { ...site, coverageStart: recent[0]!.visitDate };
+  assert.deepEqual(buildStats(newSite, recent, now), {
+    status: 'available',
+    todayVisits: 1,
+    lastThirtyDaysVisits: null,
+    totalVisits: 16,
+    totalSince: newSite.coverageStart,
+    checkedAt: now.toISOString(),
+  });
+  assert.equal(buildStats(newSite, recent.slice(1), now).status, 'unavailable');
+  const month = rows.slice(-30);
+  const stats = buildStats({ ...site, coverageStart: month[0]!.visitDate }, month, now);
+  assert.equal(stats.status === 'available' && stats.lastThirtyDaysVisits, 30);
+});
 test('today missing is unavailable, not zero', () =>
   assert.equal(buildStats(site, rows.slice(0, -1), now).status, 'unavailable'));
 test('recent gap is unavailable', () =>
