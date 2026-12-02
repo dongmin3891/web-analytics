@@ -88,6 +88,9 @@ async function main() {
               mode,
               site: site.siteKey,
               date: day,
+              startsAt: startKst(day).toISOString(),
+              endsAt: end.toISOString(),
+              receivedVisits: visits,
               saved: savedRow,
             });
           } catch (e) {
