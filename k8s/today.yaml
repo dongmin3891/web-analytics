@@ -1,0 +1,64 @@
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: web-analytics-collector
+  namespace: web-analytics
+spec:
+  schedule: '*/10 * * * *'
+  timeZone: Asia/Seoul
+  suspend: true
+  concurrencyPolicy: Forbid
+  startingDeadlineSeconds: 300
+  successfulJobsHistoryLimit: 1
+  failedJobsHistoryLimit: 3
+  jobTemplate:
+    spec:
+      backoffLimit: 0
+      activeDeadlineSeconds: 480
+      ttlSecondsAfterFinished: 86400
+      template:
+        metadata:
+          labels:
+            app: web-analytics-worker
+        spec:
+          restartPolicy: Never
+          automountServiceAccountToken: false
+          securityContext:
+            runAsNonRoot: true
+            runAsUser: 1000
+            runAsGroup: 1000
+            seccompProfile:
+              type: RuntimeDefault
+          containers:
+          - name: collector
+            image: ghcr.io/dongmin3891/web-analytics
+            imagePullPolicy: IfNotPresent
+            command:
+            - node
+            - dist/src/worker.js
+            args:
+            - today
+            env:
+            - name: DATABASE_URL
+              valueFrom:
+                secretKeyRef:
+                  name: web-analytics-writer
+                  key: DATABASE_URL
+            - name: CLOUDFLARE_ANALYTICS_API_TOKEN
+              valueFrom:
+                secretKeyRef:
+                  name: web-analytics-cloudflare
+                  key: CLOUDFLARE_ANALYTICS_API_TOKEN
+            securityContext:
+              allowPrivilegeEscalation: false
+              readOnlyRootFilesystem: true
+              capabilities:
+                drop:
+                - ALL
+            resources:
+              requests:
+                cpu: 25m
+                memory: 64Mi
+              limits:
+                cpu: 250m
+                memory: 256Mi

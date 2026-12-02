@@ -1,0 +1,19 @@
+-- Run once as a PostgreSQL administrator, not from the app. New roles/DB only.
+-- CREATE DATABASE cannot run inside a transaction. Stop on any error.
+\set ON_ERROR_STOP on
+CREATE ROLE web_analytics_owner NOLOGIN;
+CREATE ROLE web_analytics_migrator LOGIN NOINHERIT;
+CREATE ROLE web_analytics_reader LOGIN;
+CREATE ROLE web_analytics_writer LOGIN;
+GRANT web_analytics_owner TO web_analytics_migrator;
+\password web_analytics_migrator
+\password web_analytics_reader
+\password web_analytics_writer
+CREATE DATABASE web_analytics OWNER web_analytics_owner;
+REVOKE ALL ON DATABASE web_analytics FROM PUBLIC;
+GRANT CONNECT ON DATABASE web_analytics TO web_analytics_migrator, web_analytics_reader, web_analytics_writer;
+\connect web_analytics
+SET ROLE web_analytics_owner;
+REVOKE CREATE ON SCHEMA public FROM PUBLIC;
+\ir 001_schema.sql
+RESET ROLE;

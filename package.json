@@ -1,0 +1,19 @@
+{
+  "name": "web-analytics",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=22 <23" },
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "test": "npm run build && node --test dist/test/*.test.js",
+    "start": "node dist/src/api.js",
+    "collect": "node dist/src/worker.js today",
+    "finalize": "node dist/src/worker.js finalize",
+    "backfill": "node dist/src/worker.js backfill",
+    "import:legacy": "node dist/src/import-legacy.js",
+    "compare": "node dist/src/compare.js"
+  },
+  "dependencies": { "pg": "8.23.1" },
+  "devDependencies": { "@types/node": "22.20.2", "typescript": "5.9.3" }
+}

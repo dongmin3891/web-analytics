@@ -1,0 +1,12 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: web-analytics
+resources:
+  - namespace.yaml
+  - api.yaml
+  - today.yaml
+  - finalize.yaml
+  - monitor.yaml
+images:
+  - name: ghcr.io/dongmin3891/web-analytics
+    newTag: REPLACE_WITH_COMMIT_SHA
