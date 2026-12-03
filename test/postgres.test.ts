@@ -90,15 +90,17 @@ test(
         finalizedAt: null,
       };
       assert.equal(await saveDaily(c, site, live), true);
-      for (const visits of [0, 6]) {
-        assert.equal(await saveDaily(c, site, {
-          ...live, visits, observedAt: '2026-06-03T14:00:00.000Z',
-        }), false);
-      }
-      const [retained] = await getDaily(c, site, live.visitDate, live.visitDate);
-      assert.equal(retained?.visits, 7);
-      assert.equal(Date.parse(retained!.observedAt), Date.parse(live.observedAt));
-      for (const [visits, time] of [[7, '14:10'], [10, '14:20']] as const) {
+      const revised = {
+        ...live,
+        visits: 3,
+        observedAt: '2026-06-03T14:00:00.000Z',
+      };
+      assert.equal(await saveDaily(c, site, revised), true);
+      assert.equal(await saveDaily(c, site, live), false);
+      const [stored] = await getDaily(c, site, live.visitDate, live.visitDate);
+      assert.equal(stored.visits, revised.visits);
+      assert.equal(Date.parse(stored.observedAt), Date.parse(revised.observedAt));
+      for (const [visits, time] of [[0, '14:10'], [10, '14:20']] as const) {
         assert.equal(await saveDaily(c, site, {
           ...live, visits, observedAt: `2026-06-03T${time}:00.000Z`,
         }), true);

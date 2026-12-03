@@ -90,7 +90,7 @@ export const UPSERT_SQL = `INSERT INTO public.cloudflare_rum_daily_visits (accou
 ON CONFLICT (account_id,site_tag,hostname,visit_date) DO UPDATE SET visits=EXCLUDED.visits, observed_at=EXCLUDED.observed_at, finalized_at=EXCLUDED.finalized_at
 WHERE cloudflare_rum_daily_visits.observed_at < EXCLUDED.observed_at
   AND ($8::boolean OR EXCLUDED.finalized_at IS NOT NULL OR
-       (cloudflare_rum_daily_visits.finalized_at IS NULL AND EXCLUDED.visits >= cloudflare_rum_daily_visits.visits))`;
+       cloudflare_rum_daily_visits.finalized_at IS NULL)`;
 // Legacy imports copy source snapshots verbatim for migration verification.
 export async function saveDaily(
   db: Queryable,
