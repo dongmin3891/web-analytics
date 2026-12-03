@@ -98,6 +98,7 @@ test(
       assert.equal(await saveDaily(c, site, revised), true);
       assert.equal(await saveDaily(c, site, live), false);
       const [stored] = await getDaily(c, site, live.visitDate, live.visitDate);
+      assert.ok(stored);
       assert.equal(stored.visits, revised.visits);
       assert.equal(Date.parse(stored.observedAt), Date.parse(revised.observedAt));
       for (const [visits, time] of [[0, '14:10'], [10, '14:20']] as const) {
